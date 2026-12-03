@@ -9,7 +9,7 @@
 
 <body>
     <h3>Welcome to my Simple Blog</h3>
-    <a href="Login.php">Login</a> | <a href="register.php">Register</a>
+    <a href="Login.php">Login</a> | <a href="register.php">Register</a> | <a href="forgot_password.php">Forget Password</a>
 </body>
 
 </html>

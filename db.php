@@ -1,14 +1,14 @@
 <?php
 
-$dbHost = 'aws-0-ap-northeast-1.pooler.supabase.com';
-$dbUser = 'postgres.fdpiddtxihemhdwllyjm';
+$username = "root";
+$hostname = "localhost";
+$dbpassword = "";
+$dbname = "login_db";
 
-$local = file_exists(__DIR__ . '/config.local.php') ? require __DIR__ . '/config.local.php' : [];
-
-$dbPassword = getenv('SUPABASE_DB_PASSWORD') ?: ($local['SUPABASE_DB_PASSWORD'] ?? '');
-
-$conn = pg_connect("host=$dbHost port=5432 dbname=postgres user=$dbUser password=$dbPassword sslmode=require");
+$conn = mysqli_connect($hostname, $username, $dbpassword, $dbname);
 
 if (!$conn) {
     exit('Database connection failed.');
 }
+
+?>

@@ -4,12 +4,13 @@ include('db.php');
 
 $errors = [];
 
-
-
 if ($_SERVER['REQUEST_METHOD'] == "POST") {
     $username = $_POST['username'];
     $password = $_POST['password'];
     $confirmPassword = $_POST['confirm_password'];
+    $regAsAdmin = isset($_POST['check']);
+    $securityQuestion = $_POST['question'];
+    $securityAnswer = $_POST['questionInput'];
 
     if (empty($username)) {
         $errors[] = "Username is required";
@@ -24,9 +25,9 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     }
 
     // " ynzon salas "
-    $result = pg_query_params($conn, 'SELECT username FROM users WHERE username = $1', [$username]);
+    $result = mysqli_query($conn, "SELECT username FROM users WHERE username = '$username'");
 
-    if (pg_fetch_assoc($result)) {
+    if (mysqli_fetch_assoc($result)) {
         $errors[] = "Username already exist";
     }
 
@@ -47,13 +48,17 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     }
 
     $passwordHash = password_hash($password, PASSWORD_BCRYPT);
+    $answerHash = password_hash($securityAnswer, PASSWORD_BCRYPT);
     if (empty($errors)) {
-        pg_query_params(
-            $conn,
-            'INSERT INTO users (username, password) VALUES ($1, $2)',
-            [$username, $passwordHash]
-        );
-
+        if ($regAsAdmin) {
+            mysqli_query(
+                $conn, "INSERT INTO `users` (`username`, `password`, `question`, `answer`, `is_admin`) VALUES ('$username', '$passwordHash', '$securityQuestion', '$answerHash', 1)"
+            );
+        } else {
+            mysqli_query(
+                $conn, "INSERT INTO `users` (`username`, `password`, `question`, `answer`, `is_admin`) VALUES ('$username', '$passwordHash', '$securityQuestion', '$answerHash', 0)"
+            );
+        }
         echo "Registered Successfully";
     }
 }
@@ -78,8 +83,20 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         <label for="password">Password:</label>
         <input type="password" name="password">
         <br><br>
-        <label for="confirm password">Confirm Password:</label>
+        <label for="confirm_password">Confirm Password:</label>
         <input type="password" name="confirm_password">
+        <br><br>
+        <label for="question">Security Question: </label>
+        <select name="question">
+            <option value="pets">What is my pet's name</option>
+            <option value="mothersFavFood">What is my mother's favorite food</option>
+            <option value="favoriteSport">What is my favorite sport</option>
+        </select> <br><br>
+        <label for="questionInput">Answer: </label>
+        <input type="text" name="questionInput" value="<?php echo (isset($_POST['questionInput'])) ? $_POST['questionInput'] : ""; ?>">
+        <br><br> 
+        <input type="checkbox" name="check">
+        <label for="checkBox">Register as admin</label>
         <br><br>
         <button type="submit">Register</button>
     </form>

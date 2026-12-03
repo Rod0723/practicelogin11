@@ -27,7 +27,7 @@ if (!isset($_SESSION['username'])) {
 <body>
     <h3>Welcome, <?php echo htmlspecialchars($_SESSION['username']); ?></h3>
     <br>
-    <a href="profile.php">Edit Profile</a> | <a href="logout.php">Logout</a>
+    <a href="profile.php">Edit Profile</a> | <a href="logout.php">Logout</a> | <a href="disable.php">Disable</a>
 </body>
 
 </html>

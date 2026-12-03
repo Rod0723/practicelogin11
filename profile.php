@@ -11,8 +11,8 @@ $errors = [];
 $success = "";
 
 $username = $_SESSION['username'];
-$result = pg_query_params($conn, 'SELECT * FROM users WHERE username = $1', [$username]);
-$user = pg_fetch_assoc($result);
+$result = mysqli_query($conn, "SELECT * FROM `users` WHERE `username` = '$username'");
+$user = mysqli_fetch_assoc($result);
 
 if (!$user) {
     session_destroy();
@@ -29,10 +29,9 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     }
 
     if (empty($errors)) {
-        pg_query_params(
+        mysqli_query(
             $conn,
-            'UPDATE users SET address = $1 WHERE username = $2',
-            [$address, $username]
+            "UPDATE `users` SET `address` = '$address' WHERE `username` = '$username'"
         );
 
         // $user['address'] = trim($_POST['address']);
@@ -55,6 +54,9 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     <form method="POST">
         <label for="address">Address:</label>
         <input type="text" name="address" value="">
+        <br><br>
+        <label for="phoneNum">Phone Number:</label>
+        <input type="number" name="phoneNum" value="">
         <input type="hidden" name="id" value="<?php echo $user['id']; ?>">
         <br><br>
         <button type="submit">Update</button>
